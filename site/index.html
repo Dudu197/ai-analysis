@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8f5" />
+    <title>Model Atlas — Intelligence vs. Cost</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="brand"><span class="brandmark">✳</span> Model Atlas</div>
+        <div class="nav-right">
+          <span>AN INDEPENDENT DATA EXPLORER</span
+          ><a
+            href="https://artificialanalysis.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Artificial Analysis ↗</a
+          >
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">The model landscape</div>
+          <h1>Intelligence, at a cost.</h1>
+          <p class="subtitle">
+            Explore the trade-off between AI model intelligence and the price of
+            a task.
+          </p>
+        </div>
+        <div class="hero-note">
+          <strong>Better decisions start with better context.</strong
+          ><br />Explore, compare, and find your fit.
+        </div>
+      </div>
+      <div id="loading" class="panel status">Loading model data…</div>
+      <div class="layout" id="app" hidden>
+        <aside class="panel filters">
+          <div class="panel-heading">
+            <h2>Filter models</h2>
+            <span class="small-count" id="selected-count"></span>
+          </div>
+          <p class="filter-intro">Choose what appears in your view.</p>
+          <input
+            class="search"
+            id="search"
+            type="search"
+            placeholder="Search models or providers…"
+            aria-label="Search models or providers"
+          />
+          <div class="filter-columns">
+            <div>
+              <div class="filter-label">
+                Providers <button id="toggle-providers">Clear all</button>
+              </div>
+              <div class="check-list" id="providers"></div>
+            </div>
+            <div>
+              <div class="filter-label">
+                Models <button id="toggle-models">Clear all</button>
+              </div>
+              <div class="check-list model-list" id="models"></div>
+            </div>
+          </div>
+          <div class="filter-label">Intelligence index</div>
+          <div class="range-inputs">
+            <input
+              class="search"
+              id="index-min"
+              type="number"
+              step="any"
+              placeholder="Min"
+              aria-label="Minimum intelligence index"
+            /><input
+              class="search"
+              id="index-max"
+              type="number"
+              step="any"
+              placeholder="Max"
+              aria-label="Maximum intelligence index"
+            />
+          </div>
+          <div class="filter-label">Output price / 1M ($)</div>
+          <div class="range-inputs">
+            <input
+              class="search"
+              id="output-min"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Min"
+              aria-label="Minimum output price per million tokens"
+            /><input
+              class="search"
+              id="output-max"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Max"
+              aria-label="Maximum output price per million tokens"
+            />
+          </div>
+          <p class="range-hint">
+            Ranges are inclusive. An active range excludes models missing that
+            value.
+          </p>
+          <div class="filter-footer">
+            Provider selections update their models. Search only narrows the
+            lists; ranges filter the selected models in the chart and table.
+          </div>
+        </aside>
+        <div class="content">
+          <section class="panel chart-panel">
+            <div class="chart-top">
+              <div>
+                <h2 class="chart-title">Intelligence vs. cost per task</h2>
+                <div class="chart-sub">
+                  Artificial Analysis Intelligence Index · weighted average cost
+                  per index task
+                </div>
+              </div>
+              <div class="chart-actions">
+                <label class="labels-toggle"
+                  ><input id="show-labels" type="checkbox" checked /> Show model
+                  &amp; provider names</label
+                ><button class="pill" id="reset-zoom">
+                  ↺ &nbsp; Reset view
+                </button>
+              </div>
+            </div>
+            <div class="chart-meta">
+              <span class="legend-item"
+                ><span class="legend-swatch"></span> Most attractive
+                quadrant</span
+              ><span class="legend-item"
+                ><span class="legend-line"></span> Pareto frontier</span
+              ><span class="chart-hint"
+                >Scroll to zoom · drag to pan · hover for details</span
+              >
+            </div>
+            <div
+              id="chart"
+              aria-label="Scatter plot of intelligence index against cost per task"
+            ></div>
+            <div class="chart-bottom">
+              <span
+                ><strong id="plot-count">0 models plotted</strong>
+                <span id="missing-count"></span></span
+              ><span>Cost per task in USD · logarithmic scale</span>
+            </div>
+          </section>
+          <section class="panel table-panel">
+            <div class="table-head">
+              <div>
+                <h2 class="section-title">The model directory</h2>
+                <div class="table-caption">
+                  Compare the details behind the data points.
+                </div>
+              </div>
+              <span class="small-count" id="table-count"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><button data-sort="name">Model ↕</button></th>
+                    <th><button data-sort="provider">Provider ↕</button></th>
+                    <th><button data-sort="date">Released ↕</button></th>
+                    <th><button data-sort="index">Intelligence ↕</button></th>
+                    <th><button data-sort="cost">Cost / task ↕</button></th>
+                    <th>
+                      <button data-sort="intelligencePerCost">
+                        Intelligence / cpt ↕
+                      </button>
+                    </th>
+                    <th><button data-sort="input">Input / 1M ↕</button></th>
+                    <th><button data-sort="output">Output / 1M ↕</button></th>
+                    <th>
+                      <button data-sort="intelligencePerOutput">
+                        Intelligence / op ↕
+                      </button>
+                    </th>
+                    <th><button data-sort="speed">Speed ↕</button></th>
+                    <th><button data-sort="ttft">First token ↕</button></th>
+                  </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span
+                >Pricing in USD · speed in output tokens/sec · first token in
+                seconds</span
+              >
+              <div class="pagination">
+                <button class="pill" id="prev">←</button
+                ><span id="page-info"></span
+                ><button class="pill" id="next">→</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer class="footer">
+        <span
+          >Made for curious minds. Data is provided as-is and may be
+          incomplete.</span
+        ><span
+          >Source:
+          <a
+            href="https://artificialanalysis.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Artificial Analysis ↗</a
+          ></span
+        >
+      </footer>
+    </main>
+    <script src="app.js" defer></script>
+  </body>
+</html>
